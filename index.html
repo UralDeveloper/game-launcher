@@ -4,241 +4,34 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Arcadia — лаунчер игр</title>
-<style>
-:root{--bg:#0d0f1a;--panel:#151829;--panel2:#1c2036;--line:#262b47;--tx:#e8eaf6;--mut:#8a90b4;--ac:#7c5cff;--ac2:#00d4ff;--ok:#2ee59d;--warn:#ffb020}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;display:flex}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-aside{width:220px;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
-.logo{font-weight:800;font-size:22px;padding:4px 10px 18px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.5px}
-.nav{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:10px;color:var(--mut);text-align:left;width:100%}
-.nav:hover{background:var(--panel2);color:var(--tx)}
-.nav.on{background:linear-gradient(90deg,#7c5cff33,#00d4ff11);color:#fff}
-main{flex:1;min-width:0;padding:0 28px 40px}
-header{display:flex;gap:14px;align-items:center;padding:18px 0;position:sticky;top:0;background:linear-gradient(var(--bg) 80%,transparent);z-index:5}
-.search{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--tx);outline:0;font:inherit}
-.search:focus{border-color:var(--ac)}
-.bal{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 14px;white-space:nowrap}
-.bal b{font-size:16px}
-.btn{background:linear-gradient(90deg,var(--ac),#5b7cff);padding:9px 16px;border-radius:9px;font-weight:600;transition:.15s}
-.btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
-.btn.sec{background:var(--panel2);border:1px solid var(--line)}
-.btn.ok{background:linear-gradient(90deg,#17c98a,#2ee59d);color:#04281b}
-h2{font-size:20px;margin:26px 0 14px}
-.hero{border-radius:20px;padding:34px;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;position:relative;overflow:hidden;background:radial-gradient(600px 300px at 85% 20%,#00d4ff55,transparent),radial-gradient(500px 300px at 10% 100%,#7c5cffaa,transparent),#191c33}
-.hero .em{position:absolute;right:30px;top:10px;font-size:130px;opacity:.9;filter:drop-shadow(0 10px 30px #0008)}
-.hero h1{font-size:32px;max-width:480px}.hero p{color:#c9cdf0;max-width:460px}
-.tag{display:inline-block;font-size:12px;padding:3px 9px;border-radius:20px;background:#ffffff18;color:#dfe2ff;margin-right:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:.18s;display:flex;flex-direction:column}
-.card:hover{transform:translateY(-4px);border-color:var(--ac);box-shadow:0 12px 30px #7c5cff30}
-.art{height:120px;display:grid;place-items:center;font-size:58px}
-.cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
-.cb small{color:var(--mut)}
-.price{margin-top:auto;padding-top:8px;font-weight:700;color:var(--ok)}
-.soon{opacity:.55;cursor:default}.soon:hover{transform:none;border-color:var(--line);box-shadow:none}
-.row{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
-.row .art{height:64px;width:64px;font-size:34px;border-radius:12px;flex:none}
-.row .grow{flex:1;min-width:0}
-.sums{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:14px 0}
-.sum{padding:14px;border-radius:12px;background:var(--panel2);border:2px solid var(--line);text-align:center;font-weight:700}
-.sum.on{border-color:var(--ac);background:#7c5cff22}
-.sum small{display:block;color:var(--ok);font-weight:500}
-.modal{position:fixed;inset:0;background:#000a;backdrop-filter:blur(6px);display:none;place-items:center;z-index:50;padding:16px}
-.modal.open{display:grid}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(460px,100%);max-height:92vh;overflow:auto}
-.box h3{margin-bottom:6px;font-size:19px}
-.pay{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.pay button{padding:8px 12px;border-radius:9px;background:var(--panel2);border:2px solid var(--line)}
-.pay button.on{border-color:var(--ac)}
-.player{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column}
-.player.open{display:flex}
-.pbar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
-.pbar .sp{flex:1;font-weight:600}
-.player iframe{flex:1;border:0;width:100%;background:#000}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#222846;border:1px solid var(--ac);padding:12px 18px;border-radius:12px;z-index:99;transition:.3s;opacity:0}
-.toast.on{transform:translateX(-50%);opacity:1}
-.tx{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid var(--line)}
-.pos{color:var(--ok)}.neg{color:#ff7a8a}
-.empty{color:var(--mut);padding:30px;text-align:center}
-@media(max-width:760px){
- body{display:block}
- aside{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;height:auto;flex-direction:row;padding:6px;z-index:20;border-right:0;border-top:1px solid var(--line)}
- .logo{display:none}.nav{flex-direction:column;gap:2px;font-size:12px;padding:7px 4px;text-align:center;justify-content:center;flex:1}
- main{padding:0 14px 90px}.hero{padding:22px}.hero .em{font-size:80px;right:14px}.hero h1{font-size:24px}
- .bal b{font-size:14px}
-}
-</style>
+<title>Arcadia — игровая платформа</title>
+<link rel="stylesheet" href="style.css?v=2">
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 </head>
 <body>
 <aside>
  <div class="logo">◆ ARCADIA</div>
- <button class="nav on" data-p="store">🛍️ Магазин</button>
- <button class="nav" data-p="lib">🎮 Библиотека</button>
- <button class="nav" data-p="wallet">💳 Кошелёк</button>
+ <a class="nav" href="#store">🛍️ Магазин</a>
+ <a class="nav" href="#lib">🎮 Библиотека</a>
+ <a class="nav" href="#wallet">💳 Кошелёк</a>
+ <a class="nav" href="#profile">👤 Профиль</a>
+ <a class="nav" href="#admin">🛠️ Админка</a>
 </aside>
 <main>
  <header>
   <input class="search" id="q" placeholder="Поиск игр…">
-  <div class="bal"><span>💰 <b id="bal">0 ₽</b></span><button class="btn" id="top">Пополнить</button></div>
+  <div class="bal"><span>💰</span><b id="bal"></b><button class="btn" id="top">+</button></div>
  </header>
  <div id="view"></div>
 </main>
-
-<div class="modal" id="mTop"><div class="box">
- <h3>Пополнение баланса</h3><small style="color:var(--mut)">Единый баланс для всех игр Arcadia</small>
- <div class="sums" id="sums"></div>
- <div class="pay" id="pay"></div>
- <div style="display:flex;gap:10px"><button class="btn sec" data-close>Отмена</button><button class="btn ok" id="doTop" style="flex:1">Оплатить</button></div>
- <p style="color:var(--mut);font-size:12px;margin-top:10px">Демо-режим: деньги не списываются, оплата имитируется.</p>
-</div></div>
-
-<div class="modal" id="mGame"><div class="box" id="gBox"></div></div>
-<div class="modal" id="mBuy"><div class="box" id="bBox"></div></div>
-
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
 <div class="player" id="player">
- <div class="pbar"><button class="btn sec" id="exit">← В лаунчер</button><span class="sp" id="pname"></span><div class="bal"><span>💰 <b id="pbal"></b></span></div></div>
- <iframe id="frame" sandbox="allow-scripts"></iframe>
+ <div class="pbar"><button class="btn sec" id="exit">← Назад</button><span class="sp" id="pname"></span><a class="btn sec" id="ext" target="_blank" rel="noopener">↗</a></div>
+ <iframe id="frame"></iframe>
 </div>
 <div class="toast" id="toast"></div>
-
-<script>
-/* ===== Игры (встроенные демо; в реальности — url игры в iframe) ===== */
-const SNAKE=`<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><body style="margin:0;background:#0b1a12;display:grid;place-items:center;height:100vh;color:#cfe;font-family:sans-serif;touch-action:none"><div style="text-align:center"><div id=s>Счёт: 0</div><canvas id=c width=320 height=320 style="background:#06100a;border:2px solid #1f6;border-radius:8px;max-width:92vw"></canvas><div style="color:#7a9">Стрелки / свайп</div></div><script>
-const c=document.getElementById('c'),x=c.getContext('2d'),N=16,S=20;let sn,d,f,sc,t;
-function init(){sn=[{x:8,y:8}];d={x:1,y:0};sc=0;nf();clearInterval(t);t=setInterval(step,120)}
-function nf(){f={x:Math.random()*N|0,y:Math.random()*N|0}}
-function step(){const h={x:(sn[0].x+d.x+N)%N,y:(sn[0].y+d.y+N)%N};if(sn.some(p=>p.x==h.x&&p.y==h.y))return init();sn.unshift(h);if(h.x==f.x&&h.y==f.y){sc++;nf();document.getElementById('s').textContent='Счёт: '+sc}else sn.pop();
-x.fillStyle='#06100a';x.fillRect(0,0,320,320);x.fillStyle='#f55';x.fillRect(f.x*S+2,f.y*S+2,S-4,S-4);sn.forEach((p,i)=>{x.fillStyle=i?'#2e8':'#9fb';x.fillRect(p.x*S+1,p.y*S+1,S-2,S-2)})}
-function go(a,b){if(d.x!=-a&&d.y!=-b||sn.length<2)d={x:a,y:b}}
-onkeydown=e=>({ArrowUp:()=>go(0,-1),ArrowDown:()=>go(0,1),ArrowLeft:()=>go(-1,0),ArrowRight:()=>go(1,0)}[e.key]||(()=>0))();
-let sx,sy;ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};ontouchend=e=>{const a=e.changedTouches[0].clientX-sx,b=e.changedTouches[0].clientY-sy;Math.abs(a)>Math.abs(b)?go(a>0?1:-1,0):go(0,b>0?1:-1)};
-init()<\/script>`;
-
-const FARM=`<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><body style="margin:0;background:linear-gradient(#7ad0ff,#b8f0a0);height:100vh;display:grid;place-items:center;font-family:sans-serif;user-select:none"><div style="text-align:center">
-<div style="font-size:22px;font-weight:700">🌾 Урожай: <span id=n>0</span></div><div style="color:#345">за клик: <span id=p>1</span> · авто: <span id=a>0</span>/с</div>
-<div id=f style="font-size:120px;cursor:pointer;margin:10px;transition:transform .08s">🌱</div>
-<button id=up style="padding:10px 16px;border-radius:10px;border:0;background:#fff;margin:4px">⬆ Лопата (50 🌾)</button>
-<button id=au style="padding:10px 16px;border-radius:10px;border:0;background:#fff;margin:4px">🤖 Помощник (200 🌾)</button><br>
-<button id=don style="padding:12px 18px;border-radius:12px;border:0;background:#7c5cff;color:#fff;font-weight:700;margin-top:14px">💎 Золотое удобрение ×10 урожая — 49 ₽</button>
-<div id=m style="margin-top:8px;color:#234;min-height:20px"></div></div><script>
-let n=0,p=1,a=0;const $=i=>document.getElementById(i);function r(){$('n').textContent=n|0;$('p').textContent=p;$('a').textContent=a}
-$('f').onclick=()=>{n+=p;$('f').style.transform='scale(1.15)';setTimeout(()=>$('f').style.transform='',80);r()};
-$('up').onclick=()=>{if(n>=50){n-=50;p++;r()}};$('au').onclick=()=>{if(n>=200){n-=200;a++;r()}};
-setInterval(()=>{n+=a;r()},1000);
-$('don').onclick=()=>parent.postMessage({type:'purchase',item:'golden_fert',title:'Золотое удобрение',price:49},'*');
-onmessage=e=>{if(e.data&&e.data.type=='purchase_result'){if(e.data.ok){n*=10;$('m').textContent='✨ Удобрение применено!';r()}else $('m').textContent='Покупка отменена'}};r()<\/script>`;
-
-const CATCH=`<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><body style="margin:0;background:#0a0620;overflow:hidden;touch-action:none;color:#fff;font-family:sans-serif"><canvas id=c style="width:100vw;height:100vh;display:block"></canvas><script>
-const c=document.getElementById('c'),x=c.getContext('2d');let W,H;function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();onresize=rs;
-let px=W/2,it=[],sc=0,lv=3,tk=0;onmousemove=e=>px=e.clientX;ontouchmove=e=>px=e.touches[0].clientX;
-function loop(){x.fillStyle='#0a0620';x.fillRect(0,0,W,H);tk++;if(tk%35==0)it.push({x:Math.random()*W,y:-20,b:Math.random()<.25});
-x.font='28px serif';it.forEach(o=>{o.y+=3+sc/15;x.fillText(o.b?'💣':'⭐',o.x-14,o.y)});
-it=it.filter(o=>{if(o.y>H-50&&Math.abs(o.x-px)<40){o.b?lv--:sc++;return false}if(o.y>H){if(!o.b)lv--;return false}return true});
-x.font='40px serif';x.fillText('🚀',px-20,H-20);x.font='18px sans-serif';x.fillText('Очки '+sc+'   ❤'+lv,14,26);
-if(lv<=0){lv=3;sc=0;it=[]}requestAnimationFrame(loop)}loop()<\/script>`;
-
-const GAMES=[
- {id:'snake',name:'Neon Snake',genre:'Аркада',emoji:'🐍',c:['#0f9b6c','#043d2b'],price:0,desc:'Классическая змейка. Свайпы на телефоне, стрелки на ПК.',src:SNAKE},
- {id:'farm',name:'Ферма-кликер',genre:'Idle / Кликер',emoji:'🌾',c:['#f6b73c','#a24d00'],price:0,desc:'Кликай, расти урожай, нанимай помощников. Внутриигровые покупки идут с баланса Arcadia.',src:FARM,iap:true},
- {id:'catch',name:'Star Catcher',genre:'Аркада',emoji:'⭐',c:['#6a3df0','#1a0a55'],price:99,desc:'Лови звёзды, избегай бомб. Премиум-игра: купите один раз — играйте всегда.',src:CATCH},
- {id:'wow',name:'WoW Справочник',genre:'Mini App',emoji:'⚔️',c:['#c0392b','#3a0d08'],soon:true,desc:'Справочник по World of Warcraft.'},
- {id:'quiz',name:'Кино-викторина',genre:'Квиз',emoji:'🎬',c:['#e84393','#4a0f2d'],soon:true,desc:'Угадай фильм по кадру.'},
- {id:'tower',name:'Tower Defense',genre:'Стратегия',emoji:'🏰',c:['#00a8cc','#04323d'],soon:true,desc:'Защити башню от волн врагов.'},
-];
-
-/* ===== Состояние ===== */
-const KEY='arcadia_v1';
-let st=JSON.parse(localStorage.getItem(KEY)||'null')||{bal:0,owned:['snake','farm'],tx:[]};
-const save=()=>localStorage.setItem(KEY,JSON.stringify(st));
-const $=s=>document.querySelector(s);
-const rub=n=>n.toLocaleString('ru-RU')+' ₽';
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
-function render(){$('#bal').textContent=rub(st.bal);$('#pbal').textContent=rub(st.bal);view()}
-function addTx(t,sum){st.tx.unshift({t,sum,d:new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})});save()}
-
-/* ===== Экраны ===== */
-let page='store';
-const art=g=>`<div class="art" style="background:linear-gradient(135deg,${g.c[0]},${g.c[1]})">${g.emoji}</div>`;
-function card(g){return `<div class="card ${g.soon?'soon':''}" data-id="${g.id}">${art(g)}<div class="cb"><b>${g.name}</b><small>${g.genre}</small><div class="price">${g.soon?'Скоро':st.owned.includes(g.id)?'✓ В библиотеке':g.price?rub(g.price):'Бесплатно'}</div></div></div>`}
-function view(){
- const q=$('#q').value.trim().toLowerCase(),v=$('#view');
- const list=GAMES.filter(g=>!q||g.name.toLowerCase().includes(q)||g.genre.toLowerCase().includes(q));
- if(page==='store'){
-  const f=GAMES[1];
-  v.innerHTML=(q?'':`<div class="hero"><div class="em">${f.emoji}</div><span><span class="tag">Хит</span><span class="tag">${f.genre}</span></span><h1>${f.name}</h1><p>${f.desc}</p><div><button class="btn" data-play="${f.id}">▶ Играть</button></div></div>`)+
-  `<h2>${q?'Результаты':'Каталог'}</h2><div class="grid">${list.map(card).join('')||'<div class="empty">Ничего не найдено</div>'}</div>`;
- }else if(page==='lib'){
-  const mine=GAMES.filter(g=>st.owned.includes(g.id)&&(!q||g.name.toLowerCase().includes(q)));
-  v.innerHTML=`<h2>Моя библиотека</h2>`+(mine.map(g=>`<div class="row">${art(g)}<div class="grow"><b>${g.name}</b><br><small style="color:var(--mut)">${g.genre}</small></div><button class="btn" data-play="${g.id}">▶ Играть</button></div>`).join('')||'<div class="empty">Пока пусто — загляните в магазин</div>');
- }else{
-  v.innerHTML=`<h2>Кошелёк</h2><div class="row"><div class="grow"><small style="color:var(--mut)">Баланс Arcadia</small><div style="font-size:30px;font-weight:800">${rub(st.bal)}</div></div><button class="btn" id="top2">Пополнить</button></div>
-  <h2>История операций</h2><div>${st.tx.map(t=>`<div class="tx"><span>${t.t}<br><small style="color:var(--mut)">${t.d}</small></span><b class="${t.sum>0?'pos':'neg'}">${t.sum>0?'+':''}${rub(t.sum)}</b></div>`).join('')||'<div class="empty">Операций пока нет</div>'}</div>
-  <p style="margin-top:20px"><button class="btn sec" id="reset">Сбросить демо-данные</button></p>`;
-  $('#top2').onclick=openTop;$('#reset').onclick=()=>{if(confirm('Сбросить баланс и библиотеку?')){localStorage.removeItem(KEY);st={bal:0,owned:['snake','farm'],tx:[]};render()}};
- }
-}
-document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('on',x===b));page=b.dataset.p;view()});
-$('#q').oninput=()=>{if(page==='wallet')return;view()};
-$('#view').onclick=e=>{
- const p=e.target.closest('[data-play]');if(p)return play(p.dataset.play);
- const c=e.target.closest('.card');if(c&&!c.classList.contains('soon'))gameInfo(c.dataset.id);
-};
-
-/* ===== Страница игры / покупка ===== */
-function gameInfo(id){
- const g=GAMES.find(x=>x.id===id),own=st.owned.includes(id);
- $('#gBox').innerHTML=`${art(g).replace('class="art"','class="art" style="border-radius:12px;margin-bottom:14px;height:140px;background:linear-gradient(135deg,'+g.c[0]+','+g.c[1]+')"').replace(/ style="background[^"]*"/,'')}<h3>${g.name}</h3><small style="color:var(--mut)">${g.genre}${g.iap?' · есть внутриигровые покупки':''}</small><p style="margin:12px 0 18px">${g.desc}</p>
- <div style="display:flex;gap:10px"><button class="btn sec" data-close>Закрыть</button>${own?`<button class="btn ok" style="flex:1" data-go="${id}">▶ Играть</button>`:`<button class="btn" style="flex:1" data-buy="${id}">Купить за ${rub(g.price)}</button>`}</div>`;
- $('#mGame').classList.add('open');
-}
-$('#gBox').onclick=e=>{
- const go=e.target.closest('[data-go]');if(go){closeAll();play(go.dataset.go)}
- const by=e.target.closest('[data-buy]');if(by){const g=GAMES.find(x=>x.id===by.dataset.buy);charge(g.price,'Покупка: '+g.name,()=>{st.owned.push(g.id);save();toast('Игра добавлена в библиотеку');closeAll();render()})}
-};
-function charge(price,title,ok){
- if(st.bal<price){toast('Недостаточно средств — пополните баланс');closeAll();return openTop(price-st.bal)}
- st.bal-=price;addTx(title,-price);save();render();ok()
-}
-function closeAll(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))}
-document.addEventListener('click',e=>{if(e.target.matches('[data-close]')||e.target.classList.contains('modal'))closeAll()});
-
-/* ===== Пополнение ===== */
-let pickSum=500,pickPay='Карта';
-function openTop(need){
- const arr=[100,300,500,1000,2000,5000];
- if(need&&!arr.includes(Math.ceil(need/50)*50)){pickSum=Math.ceil(need/50)*50;arr.unshift(pickSum)}else if(need)pickSum=Math.ceil(need/50)*50;
- $('#sums').innerHTML=arr.map(s=>`<button class="sum ${s===pickSum?'on':''}" data-s="${s}">${rub(s)}${s>=1000?'<small>+'+(s>=5000?10:5)+'% бонус</small>':''}</button>`).join('');
- $('#pay').innerHTML=['Карта','СБП','ЮMoney','Telegram Stars'].map(p=>`<button class="${p===pickPay?'on':''}" data-m="${p}">${p}</button>`).join('');
- $('#mTop').classList.add('open');
-}
-$('#top').onclick=()=>openTop();
-$('#mTop').onclick=e=>{const s=e.target.closest('[data-s]'),m=e.target.closest('[data-m]');
- if(s){pickSum=+s.dataset.s;[...$('#sums').children].forEach(x=>x.classList.toggle('on',x===s))}
- if(m){pickPay=m.dataset.m;[...$('#pay').children].forEach(x=>x.classList.toggle('on',x===m))}};
-$('#doTop').onclick=()=>{const bonus=pickSum>=5000?.1:pickSum>=1000?.05:0,add=Math.round(pickSum*(1+bonus));
- st.bal+=add;addTx('Пополнение · '+pickPay+(bonus?' (+бонус)':''),add);save();closeAll();render();toast('Баланс пополнен на '+rub(add))};
-
-/* ===== Запуск игры + API для игр ===== */
-let cur=null;
-function play(id){
- const g=GAMES.find(x=>x.id===id);if(!st.owned.includes(id))return gameInfo(id);
- cur=g;$('#pname').textContent=g.name;$('#frame').srcdoc=g.src;$('#player').classList.add('open')
-}
-$('#exit').onclick=()=>{$('#player').classList.remove('open');$('#frame').srcdoc='';cur=null};
-/* Игра шлёт parent.postMessage({type:'purchase',item,title,price}) → лаунчер подтверждает и списывает с баланса */
-addEventListener('message',e=>{
- const d=e.data;if(!cur||e.source!==$('#frame').contentWindow||!d||d.type!=='purchase')return;
- const price=Math.max(0,+d.price||0),reply=ok=>$('#frame').contentWindow.postMessage({type:'purchase_result',item:d.item,ok},'*');
- $('#bBox').innerHTML=`<h3>Подтвердите покупку</h3><p style="margin:10px 0"><b>${String(d.title).slice(0,60)}</b><br><small style="color:var(--mut)">${cur.name}</small></p><p>К оплате: <b>${rub(price)}</b><br><small style="color:var(--mut)">Баланс: ${rub(st.bal)}</small></p><div style="display:flex;gap:10px;margin-top:16px"><button class="btn sec" id="bNo">Отмена</button><button class="btn ok" style="flex:1" id="bYes">Оплатить с баланса</button></div>`;
- $('#mBuy').classList.add('open');$('#mBuy').style.zIndex=60;
- $('#bNo').onclick=()=>{closeAll();reply(false)};
- $('#bYes').onclick=()=>{
-  if(st.bal<price){closeAll();reply(false);toast('Недостаточно средств');return openTop(price-st.bal)}
-  st.bal-=price;addTx(cur.name+': '+d.title,-price);save();render();closeAll();reply(true);toast('Оплачено '+rub(price))};
-});
-render();
-</script>
+<script src="demos.js?v=2"></script>
+<script src="api.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
