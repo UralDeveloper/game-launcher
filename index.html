@@ -5,33 +5,33 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Arcadia — игровая платформа</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 </head>
 <body>
-<aside>
- <div class="logo">◆ ARCADIA</div>
- <a class="nav" href="#store">🛍️ Магазин</a>
- <a class="nav" href="#lib">🎮 Библиотека</a>
- <a class="nav" href="#wallet">💳 Кошелёк</a>
- <a class="nav" href="#profile">👤 Профиль</a>
- <a class="nav" href="#admin">🛠️ Админка</a>
-</aside>
+<div class="shell">
+<header>
+ <a class="logo" href="#store" aria-label="Arcadia">✺</a>
+ <div class="dd"><button class="btn" id="ddb">▦ <span>Игры</span> ▾</button><div class="menu" id="menu"></div></div>
+ <input class="search" id="q" placeholder="Поиск игр, жанров, платформ…">
+ <a class="btn light" href="#admin">+ <span>Добавить игру</span></a>
+ <button class="ico bal" id="top"><b id="bal"></b> +</button>
+ <a class="ico nav" href="#lib" title="Библиотека">🎮<small>Библиотека</small></a>
+ <a class="ico nav" href="#rating" title="Рейтинг">🏆<small>Рейтинг</small></a>
+ <a class="ico nav" href="#profile" title="Профиль">👤<small>Профиль</small></a>
+</header>
 <main>
- <header>
-  <input class="search" id="q" placeholder="Поиск игр…">
-  <div class="bal"><span>💰</span><b id="bal"></b><button class="btn" id="top">+</button></div>
- </header>
  <div id="view"></div>
 </main>
+</div>
 <div class="modal" id="modal"><div class="box" id="box"></div></div>
 <div class="player" id="player">
  <div class="pbar"><button class="btn sec" id="exit">← Назад</button><span class="sp" id="pname"></span><a class="btn sec" id="ext" target="_blank" rel="noopener">↗</a></div>
  <iframe id="frame"></iframe>
 </div>
 <div class="toast" id="toast"></div>
-<script src="demos.js?v=2"></script>
-<script src="api.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="demos.js?v=4"></script>
+<script src="api.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

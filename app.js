@@ -4,18 +4,21 @@ const rub=n=>n.toLocaleString('ru-RU')+' ₽';
 const PL={tg:'Telegram',vk:'VK',web:'Браузер'};
 const DEMOS={SNAKE,FARM,CATCH};
 const st=()=>API.state;
-let filter={pl:'',genre:''};
+let filter={pl:'',genre:'',min:0,sort:'pop'};
 
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 function modal(html){$('#box').innerHTML=html;$('#modal').classList.add('open')}
 const close=()=>$('#modal').classList.remove('open');
 const bg=g=>`background:linear-gradient(135deg,${esc(g.c[0])},${esc(g.c[1])})`;
-const art=(g,cls='art')=>`<div class="${cls}" style="${bg(g)}">${esc(g.emoji)}</div>`;
+const art=(g,cls='art')=>`<div class="${cls} ${g.full?'full':''}" style="${bg(g)}">${g.img?`<img src="${esc(g.img)}" alt="">`:esc(g.emoji)}</div>`;
 const has=g=>st().owned.includes(g.id);
 const price=g=>g.soon?'Скоро':has(g)?'✓ В библиотеке':g.price?rub(g.price):'Бесплатно';
-const rating=id=>{const r=st().reviews[id]||[];return r.length?'★ '+(r.reduce((a,x)=>a+x.stars,0)/r.length).toFixed(1):''};
+/* рейтинг: стартовые демо-оценки плюс отзывы из этого браузера */
+const score=g=>{const r=st().reviews[g.id]||[],n=(g.votes||0)+r.length;return{n,v:n?((g.rate||0)*(g.votes||0)+r.reduce((a,x)=>a+x.stars,0))/n:0}};
+const rating=g=>{const s=score(g);return s.n?'★ '+s.v.toFixed(1):''};
 const dur=s=>s<60?s+' сек':s<3600?Math.floor(s/60)+' мин':(s/3600).toFixed(1)+' ч';
-const card=g=>`<a class="card" href="#game/${esc(g.id)}" style="color:inherit;text-decoration:none">${art(g)}<div class="cb"><b>${esc(g.name)}</b><small>${esc(g.genre)} · ${g.platforms.map(p=>PL[p]).join(', ')}</small><div class="price">${price(g)} ${rating(g.id)}</div></div></a>`;
+const pic=g=>g.img?`<img src="${esc(g.img)}" alt="" loading="lazy">`:`<span class="em">${esc(g.emoji)}</span>`;
+const card=g=>`<a class="tile ${g.full?'full':''}" href="#game/${esc(g.id)}" style="${bg(g)}">${pic(g)}${g.badge?`<span class="badge">${esc(g.badge)}</span>`:''}${rating(g)?`<span class="rate">${rating(g)}</span>`:''}<span class="name"><b>${esc(g.name)}</b><small>${g.platforms.map(p=>PL[p]).join(' · ')} · ${price(g)}</small></span></a>`;
 const rows=list=>list.map(g=>`<div class="row">${art(g)}<div class="grow"><a href="#game/${esc(g.id)}" style="color:inherit"><b>${esc(g.name)}</b></a><br><small class="mut">${esc(g.genre)} · сыграно ${dur(st().time[g.id]||0)}</small></div><button class="btn" data-play="${esc(g.id)}">▶</button></div>`).join('');
 
 const ACH=[
@@ -30,17 +33,25 @@ const ACH=[
 const VIEWS={
  store(){
   const q=$('#q').value.trim().toLowerCase(),all=API.games();
-  const list=all.filter(g=>(!q||(g.name+' '+g.genre).toLowerCase().includes(q))&&(!filter.pl||g.platforms.includes(filter.pl))&&(!filter.genre||g.genre===filter.genre));
-  const h=all[0],chip=(k,v,t)=>`<button class="chip ${filter[k]===v?'on':''}" data-f="${k}" data-v="${esc(v)}">${esc(t)}</button>`;
-  return (q||!h?'':`<div class="hero"><div class="em">${esc(h.emoji)}</div><span><span class="tag">Хит</span><span class="tag">${esc(h.genre)}</span></span><h1>${esc(h.name)}</h1><p>${esc(h.desc)}</p><div><a class="btn" href="#game/${esc(h.id)}" style="color:#fff;text-decoration:none">Открыть</a></div></div>`)+
-  `<div class="chips">${chip('pl','','Все')}${Object.entries(PL).map(([k,v])=>chip('pl',k,v)).join('')}</div>
-   <div class="chips">${chip('genre','','Все жанры')}${[...new Set(all.map(g=>g.genre))].map(x=>chip('genre',x,x)).join('')}</div>
-   <h2>Каталог · ${list.length}</h2><div class="grid">${list.map(card).join('')}</div>${list.length?'':'<div class="empty">Ничего не найдено</div>'}`;
+  const list=all.filter(g=>(!q||(g.name+' '+g.genre+' '+g.platforms.map(p=>PL[p]).join(' ')).toLowerCase().includes(q))&&(!filter.pl||g.platforms.includes(filter.pl))&&(!filter.genre||g.genre===filter.genre)&&score(g).v>=filter.min)
+   .sort((a,b)=>filter.sort==='rate'?score(b).v-score(a).v:filter.sort==='name'?a.name.localeCompare(b.name,'ru'):score(b).n-score(a).n);
+  const chip=(k,v,t)=>`<button class="chip ${filter[k]===v?'on':''}" data-f="${k}" data-v="${esc(v)}">${esc(t)}</button>`;
+  const opt=(k,v,t)=>`<option value="${esc(v)}" ${filter[k]==v?'selected':''}>${esc(t)}</option>`;
+  return (q?'':`<div class="hero"><span class="pill light">✺ Arcadia</span><h1>ВСЕ ИГРЫ. ОДИН АККАУНТ.</h1><p>Браузерные, Telegram и VK игры на одной платформе.</p><div class="pills"><span class="pill">Игр: ${all.length}</span><span class="pill">Платформ: 3</span><span class="pill">Общий баланс</span></div></div>`)+
+  `<div class="filters">${chip('pl','','Все платформы')}${Object.entries(PL).map(([k,v])=>chip('pl',k,v)).join('')}<span class="sp"></span>
+   <select data-sel="genre">${opt('genre','','Все жанры')}${[...new Set(all.map(g=>g.genre))].map(x=>opt('genre',x,x)).join('')}</select>
+   <select data-sel="min">${opt('min',0,'Любой рейтинг')}${opt('min',4,'★ от 4.0')}${opt('min',4.5,'★ от 4.5')}</select>
+   <select data-sel="sort">${opt('sort','pop','Популярные')}${opt('sort','rate','По рейтингу')}${opt('sort','name','По названию')}</select></div>
+   <div class="tiles">${list.map(card).join('')}</div>${list.length?'':'<div class="empty">Ничего не найдено</div>'}`;
+ },
+ rating(){
+  const list=API.games().filter(g=>score(g).n).sort((a,b)=>score(b).v-score(a).v);
+  return `<h2>Рейтинг игр</h2>${list.map((g,i)=>`<a class="row rank" href="#game/${esc(g.id)}"><b class="num">${i+1}</b>${art(g)}<div class="grow"><b>${esc(g.name)}</b><br><small class="mut">${g.platforms.map(p=>PL[p]).join(', ')}</small></div><div class="sc"><b>${rating(g)}</b><small class="mut">${score(g).n} оценок</small></div></a>`).join('')}`;
  },
  game(id){
   const g=API.game(id);if(!g)return '<div class="empty">Игра не найдена</div>';
   const rv=st().reviews[id]||[],fav=st().fav.includes(id);
-  return `${art(g,'banner')}<h2>${esc(g.name)} <small class="mut">${rating(id)}</small></h2>
+  return `${art(g,'banner')}<h2>${esc(g.name)} <small class="mut">${rating(g)}</small></h2>
   <div class="cols"><div><p>${esc(g.desc)}</p>
    <div class="acts">${g.soon?'<button class="btn sec" disabled>Скоро</button>':has(g)?`<button class="btn ok" data-play="${esc(id)}">▶ Играть</button>`:`<button class="btn" data-buy="${esc(id)}">${g.price?'Купить за '+rub(g.price):'Добавить в библиотеку'}</button>`}<button class="btn sec" data-fav="${esc(id)}">${fav?'♥ В избранном':'♡ В избранное'}</button></div>
    <h2>Отзывы</h2>
@@ -76,10 +87,14 @@ const VIEWS={
  }
 };
 
+function menu(){
+ $('#menu').innerHTML=API.games().map(g=>`<a href="#game/${esc(g.id)}">${art(g)}<span>${esc(g.name)}</span></a>`).join('');
+}
 function render(){
  const [p,id]=(location.hash.slice(1)||'store').split('/'),page=VIEWS[p]?p:'store';
  $('#bal').textContent=rub(st().bal);
  $('#view').innerHTML=VIEWS[page](id);
+ menu();
  document.querySelectorAll('.nav').forEach(a=>a.classList.toggle('on',a.hash==='#'+(page==='game'?'store':page)));
 }
 
@@ -93,13 +108,15 @@ function openTop(need){
 function edit(id){
  const g=API.game(id)||{name:'',genre:'',desc:'',url:'',emoji:'🎲',price:0,platforms:['web']};
  const f=(k,t,v)=>`<label class="field">${t}<input id="e_${k}" value="${esc(v)}"></label>`;
- modal(`<h3>${id?'Редактирование':'Новая игра'}</h3>${f('name','Название',g.name)}${f('genre','Жанр',g.genre)}${f('emoji','Значок',g.emoji)}${f('price','Цена, ₽',g.price)}${g.demo?'':f('url','Ссылка на игру (https://…)',g.url||'')}<label class="field">Описание<textarea id="e_desc" rows="3">${esc(g.desc)}</textarea></label><p>${Object.entries(PL).map(([k,v])=>`<label style="margin-right:12px"><input type="checkbox" name="pl" value="${k}" ${g.platforms.includes(k)?'checked':''}> ${v}</label>`).join('')}</p><div class="acts"><button class="btn sec" data-close>Отмена</button><button class="btn ok" data-save="${esc(id)}">Сохранить</button></div>`);
+ modal(`<h3>${id?'Редактирование':'Новая игра'}</h3>${f('name','Название',g.name)}${f('genre','Жанр',g.genre)}${f('emoji','Значок',g.emoji)}${f('price','Цена, ₽',g.price)}${f('img','Обложка (ссылка https://…)',g.img||'')}${g.demo?'':f('url','Ссылка на игру (https://…)',g.url||'')}<label class="field">Описание<textarea id="e_desc" rows="3">${esc(g.desc)}</textarea></label><p>${Object.entries(PL).map(([k,v])=>`<label style="margin-right:12px"><input type="checkbox" name="pl" value="${k}" ${g.platforms.includes(k)?'checked':''}> ${v}</label>`).join('')}</p><div class="acts"><button class="btn sec" data-close>Отмена</button><button class="btn ok" data-save="${esc(id)}">Сохранить</button></div>`);
 }
 function saveGame(id){
  const old=API.game(id),val=k=>($('#e_'+k)?.value||'').trim(),url=val('url');
  if(!val('name'))return toast('Укажите название');
  if(url&&!/^https:\/\//.test(url))return toast('Ссылка должна начинаться с https://');
- const g={c:['#4b5bd4','#151a45'],...old,id:id||'g'+Date.now(),name:val('name'),genre:val('genre')||'Другое',emoji:val('emoji')||'🎲',price:Math.max(0,Math.round(+val('price'))||0),desc:val('desc'),platforms:[...document.querySelectorAll('[name=pl]:checked')].map(x=>x.value)};
+ const img=val('img');
+ if(img&&img!==old?.img&&!/^https:\/\//.test(img))return toast('Обложка должна быть по https://');
+ const g={c:['#4b5bd4','#151a45'],...old,id:id||'g'+Date.now(),name:val('name'),genre:val('genre')||'Другое',emoji:val('emoji')||'🎲',price:Math.max(0,Math.round(+val('price'))||0),desc:val('desc'),img,full:img===old?.img?old?.full:true,platforms:[...document.querySelectorAll('[name=pl]:checked')].map(x=>x.value)};
  if(!g.demo){g.url=url;g.soon=!url}
  API.putGame(g);close();render();toast('Сохранено');
 }
@@ -136,7 +153,10 @@ function finish(yes){
  close();if(yes&&!ok)toast('Недостаточно средств');else if(ok)toast('Оплачено');order=null;render();
 }
 
+document.addEventListener('change',e=>{const k=e.target.dataset.sel;if(k){filter[k]=k==='min'?+e.target.value:e.target.value;render()}});
 document.addEventListener('click',e=>{
+ if(e.target.closest('#ddb'))return $('#menu').classList.toggle('open');
+ $('#menu').classList.remove('open');
  if(e.target.id==='modal'){order?finish(false):close();return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.id==='top'||'top'in d)openTop();
