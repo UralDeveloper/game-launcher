@@ -5,33 +5,35 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Arcadia — игровая платформа</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Unbounded:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css?v=5">
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 </head>
 <body>
-<div class="shell">
-<header>
- <a class="logo" href="#store" aria-label="Arcadia">✺</a>
- <div class="dd"><button class="btn" id="ddb">▦ <span>Игры</span> ▾</button><div class="menu" id="menu"></div></div>
- <input class="search" id="q" placeholder="Поиск игр, жанров, платформ…">
- <a class="btn light" href="#admin">+ <span>Добавить игру</span></a>
- <button class="ico bal" id="top"><b id="bal"></b> +</button>
- <a class="ico nav" href="#lib" title="Библиотека">🎮<small>Библиотека</small></a>
- <a class="ico nav" href="#rating" title="Рейтинг">🏆<small>Рейтинг</small></a>
- <a class="ico nav" href="#profile" title="Профиль">👤<small>Профиль</small></a>
-</header>
-<main>
- <div id="view"></div>
-</main>
+<aside id="side"></aside>
+<div class="wrap">
+ <header>
+  <a class="logo" href="#home">A</a>
+  <input class="search" id="q" placeholder="Найти игру, жанр, тег…">
+  <button class="chipbtn" data-a="random" title="Случайная игра">🎲</button>
+  <a class="chipbtn" href="#shop">🪙 <b id="coins"></b></a>
+  <a class="chipbtn money" href="#wallet"><b id="bal"></b></a>
+  <a class="chipbtn" href="#notes">🔔<i id="dot"></i></a>
+  <a id="me" href="#profile"></a>
+ </header>
+ <main id="view"></main>
 </div>
+<nav id="tabs"></nav>
 <div class="modal" id="modal"><div class="box" id="box"></div></div>
 <div class="player" id="player">
- <div class="pbar"><button class="btn sec" id="exit">← Назад</button><span class="sp" id="pname"></span><a class="btn sec" id="ext" target="_blank" rel="noopener">↗</a></div>
+ <div class="pbar"><button class="btn ghost" data-a="exit">← Выйти</button><b id="pname"></b><span id="pscore"></span><button class="btn ghost" data-a="full">⛶</button></div>
  <iframe id="frame"></iframe>
 </div>
 <div class="toast" id="toast"></div>
-<script src="demos.js?v=4"></script>
-<script src="api.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="demos.js?v=5"></script>
+<script src="data.js?v=5"></script>
+<script src="api.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
